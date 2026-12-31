@@ -1861,14 +1861,21 @@
           }
           var row = document.createElement('div');
           row.className = 'task-item';
+          if (ev.calColor) {
+            row.style.borderLeft = '3px solid ' + ev.calColor;
+          }
           var badgeText = ev.allDay ? '全天' : (ev.start + (ev.end ? ' - ' + ev.end : ''));
           row.innerHTML =
             '<div class="task-left">' +
               '<span class="sched-time-badge' + (ev.allDay ? ' allday' : '') + '"></span>' +
               '<div class="task-text"></div>' +
-            '</div>';
+            '</div>' +
+            (ev.calName ? '<span class="gcal-cal-tag" style="font-size:11px;color:#94a3b8;background:rgba(255,255,255,0.06);padding:2px 7px;border-radius:8px;margin-left:8px;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-flex-shrink:0;flex-shrink:0;"></span>' : '');
           row.querySelector('.sched-time-badge').textContent = badgeText;
           row.querySelector('.task-text').textContent = ev.title || '(無標題)';
+          if (ev.calName) {
+            row.querySelector('.gcal-cal-tag').textContent = ev.calName;
+          }
           list.appendChild(row);
         }
         return;
