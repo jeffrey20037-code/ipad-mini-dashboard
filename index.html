@@ -1004,6 +1004,174 @@
       font-size: 64px;
     }
   }
+
+  /* Custom sleek scrollbars for desktop browsers */
+  .task-list::-webkit-scrollbar,
+  .countdown-list::-webkit-scrollbar {
+    width: 6px;
+  }
+  .task-list::-webkit-scrollbar-track,
+  .countdown-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .task-list::-webkit-scrollbar-thumb,
+  .countdown-list::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.28);
+    border-radius: 3px;
+  }
+
+  /* Subtle mouse hover states for desktop */
+  @media (hover: hover) {
+    .pill-btn:hover, .city-select:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .card-action:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+    .task-item:hover, .cd-item:hover {
+      background: rgba(255, 255, 255, 0.075);
+    }
+    .task-del:hover, .cd-del:hover {
+      color: #f43f5e;
+    }
+  }
+
+  /* Desktop & wide monitors (1200px+) */
+  @media (min-width: 1200px) {
+    .app {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 22px 28px;
+    }
+    .topbar {
+      height: 40px;
+      margin-bottom: 14px;
+    }
+    .greeting-text {
+      font-size: 15px;
+    }
+    .pill-btn, .city-select {
+      height: 34px;
+      font-size: 13px;
+      padding: 0 14px;
+    }
+    .city-select {
+      padding-right: 28px;
+    }
+    .col-left {
+      width: 39%;
+      padding-right: 10px;
+    }
+    .col-right {
+      width: 61%;
+      padding-left: 10px;
+    }
+    .clock-wrap, .row-right-top {
+      padding-bottom: 10px;
+    }
+    .weather-wrap, .row-right-bottom {
+      padding-top: 10px;
+    }
+    .half-left {
+      padding-right: 10px;
+    }
+    .half-right {
+      padding-left: 10px;
+    }
+    .card {
+      padding: 22px 26px;
+      border-radius: 26px;
+    }
+    .clock-hm {
+      font-size: 104px;
+    }
+    .clock-sec {
+      font-size: 34px;
+    }
+    .clock-date {
+      font-size: 23px;
+    }
+    .clock-lunar {
+      font-size: 15px;
+    }
+    .weather-icon-lg {
+      width: 76px;
+      height: 76px;
+      margin-right: 16px;
+    }
+    .weather-temp {
+      font-size: 64px;
+    }
+    .weather-desc {
+      font-size: 18px;
+    }
+    .weather-metrics {
+      font-size: 14px;
+    }
+    .forecast-day {
+      padding: 12px 8px;
+    }
+    .forecast-temps {
+      font-size: 15px;
+    }
+    .pomo-ring-wrap, .pomo-svg {
+      width: 142px;
+      height: 142px;
+    }
+    .pomo-digits {
+      font-size: 32px;
+    }
+    .pomo-state {
+      font-size: 12px;
+    }
+    .pomo-btn {
+      height: 40px;
+      font-size: 15px;
+    }
+    .cd-item {
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .cd-name, .task-text {
+      font-size: 16px;
+    }
+    .cd-days {
+      font-size: 30px;
+    }
+    .task-item {
+      padding: 11px 14px;
+      margin-bottom: 8px;
+    }
+  }
+
+  /* Tall desktop monitors (1080p / 1440p / 4K): keep balanced card proportions */
+  @media (min-width: 1200px) and (min-height: 920px) {
+    body {
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-justify-content: center;
+      justify-content: center;
+    }
+    .app {
+      height: 92vh;
+      max-height: 940px;
+    }
+  }
+
+  /* Short-height desktop/laptop browser windows: prevent clipping */
+  @media (min-width: 781px) and (max-height: 700px) {
+    html, body {
+      overflow-y: auto;
+      height: auto;
+    }
+    .app {
+      height: auto;
+      min-height: 700px;
+    }
+  }
 </style>
 </head>
 <body>
