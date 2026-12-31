@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="智慧看板">
+<title>iPad 智慧資訊看板</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #0b101b;
+    color: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans TC", "Microsoft JhengHei", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Ambient dynamic background */
+  .bg-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    background: #0b101b;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.14), transparent 48%);
+    -webkit-transition: background 1.2s ease;
+    transition: background 1.2s ease;
+  }
+
+  body.theme-morning .bg-layer {
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(251, 191, 36, 0.14), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.14), transparent 48%);
+  }
+
+  body.theme-sunset .bg-layer {
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(249, 115, 22, 0.15), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.14), transparent 48%);
+  }
+
+  body.theme-night .bg-layer {
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(30, 58, 138, 0.18), transparent 48%),
+      radial-gradient(circle at 80% 80%, rgba(76, 29, 149, 0.14), transparent 48%);
+  }
+
+  /* Night dim overlay */
+  .dim-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    -webkit-transition: opacity 0.4s ease;
+    transition: opacity 0.4s ease;
+  }
+  body.dimmed .dim-overlay {
+    opacity: 1;
+  }
+
+  /* Main App Container */
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 14px 16px 14px 16px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+  }
+
+  /* Top Bar */
+  .topbar {
+    height: 36px;
+    margin-bottom: 10px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .topbar-left {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    margin-right: 9px;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+  }
+  .status-dot.offline {
+    background: #fbbf24;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+  }
+
+  .greeting-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #cbd5e1;
+    letter-spacing: 0.4px;
+  }
+
+  .topbar-right {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+  }
+
+  .pill-btn, .city-select {
+    height: 32px;
+    padding: 0 12px;
+    margin-left: 8px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .pill-btn:active {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .pill-btn.active {
+    background: rgba(99, 102, 241, 0.35);
+    border-color: rgba(129, 140, 248, 0.6);
+    color: #ffffff;
+  }
+  .city-select {
+    padding-right: 24px;
+    background-image: linear-gradient(45deg, transparent 50%, #94a3b8 50%), linear-gradient(135deg, #94a3b8 50%, transparent 50%);
+    background-position: calc(100% - 13px) 13px, calc(100% - 8px) 13px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+  .city-select option {
+    background: #151c2c;
+    color: #f1f5f9;
+  }
+
+  /* Main Dashboard Columns */
+  .main-grid {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 0;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+  }
+
+  .col-left {
+    width: 42%;
+    height: 100%;
+    padding-right: 7px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+  }
+
+  .col-right {
+    width: 58%;
+    height: 100%;
+    padding-left: 7px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+  }
+
+  .row-right-top {
+    height: 45%;
+    padding-bottom: 7px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+  }
+
+  .row-right-bottom {
+    height: 55%;
+    padding-top: 7px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+  }
+
+  .half-left {
+    width: 50%;
+    height: 100%;
+    padding-right: 7px;
+  }
+
+  .half-right {
+    width: 50%;
+    height: 100%;
+    padding-left: 7px;
+  }
+
+  /* Card Base */
+  .card {
+    background: rgba(21, 28, 44, 0.86);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 22px;
+    padding: 18px 20px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card-header {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .card-action {
+    font-size: 12px;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    border: none;
+    border-radius: 12px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .card-action:active {
+    background: rgba(56, 189, 248, 0.25);
+  }
+
+  /* ================= CLOCK CARD ================= */
+  .clock-wrap {
+    height: 45%;
+    padding-bottom: 7px;
+  }
+  .clock-card {
+    height: 100%;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    background: linear-gradient(145deg, rgba(25, 36, 58, 0.92), rgba(16, 23, 38, 0.92));
+  }
+
+  .clock-time-row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: baseline;
+    align-items: baseline;
+  }
+
+  .clock-hm {
+    font-size: 82px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -2px;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .clock-sec {
+    font-size: 28px;
+    font-weight: 600;
+    color: #38bdf8;
+    margin-left: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .clock-date-block {
+    margin-top: 8px;
+  }
+
+  .clock-date {
+    font-size: 20px;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+
+  .clock-lunar {
+    font-size: 14px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  .day-progress-wrap {
+    margin-top: 10px;
+  }
+
+  .day-progress-meta {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+
+  .day-progress-bar {
+    height: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .day-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+  }
+
+  /* ================= WEATHER CARD ================= */
+  .weather-wrap {
+    height: 55%;
+    padding-top: 7px;
+  }
+  .weather-card {
+    height: 100%;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+
+  .weather-now {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .weather-now-left {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+  }
+
+  .weather-icon-lg {
+    width: 66px;
+    height: 66px;
+    margin-right: 12px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .weather-temp {
+    font-size: 54px;
+    font-weight: 700;
+    line-height: 1;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather-desc {
+    font-size: 16px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-top: 4px;
+  }
+
+  .weather-metrics {
+    text-align: right;
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.7;
+  }
+  .weather-metrics strong {
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+
+  .forecast-row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 12px;
+  }
+
+  .forecast-day {
+    width: 23.5%;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 14px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+
+  .forecast-label {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .forecast-icon {
+    width: 30px;
+    height: 30px;
+    margin: 0 auto 4px auto;
+    display: block;
+  }
+
+  .forecast-temps {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+  }
+  .forecast-temps span {
+    color: #64748b;
+    font-weight: 500;
+    margin-left: 3px;
+  }
+
+  .forecast-rain {
+    font-size: 11px;
+    color: #38bdf8;
+    margin-top: 3px;
+  }
+
+  /* ================= COUNTDOWN CARD ================= */
+  .countdown-card {
+    height: 100%;
+  }
+
+  .countdown-list {
+    -webkit-flex: 1;
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cd-item {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.045);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-left: 4px solid #38bdf8;
+  }
+  .cd-item.color-1 { border-left-color: #f43f5e; }
+  .cd-item.color-2 { border-left-color: #fbbf24; }
+  .cd-item.color-3 { border-left-color: #34d399; }
+
+  .cd-info {
+    min-width: 0;
+    padding-right: 8px;
+  }
+
+  .cd-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #f8fafc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cd-date {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .cd-right {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: baseline;
+    align-items: baseline;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .cd-days {
+    font-size: 26px;
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cd-unit {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-left: 3px;
+  }
+
+  .cd-del {
+    margin-left: 8px;
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 16px;
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+
+  /* ================= POMODORO CARD ================= */
+  .pomo-card {
+    height: 100%;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+
+  .pomo-modes {
+    display: -webkit-flex;
+    display: flex;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 3px;
+    margin-bottom: 8px;
+  }
+
+  .pomo-mode-btn {
+    -webkit-flex: 1;
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 0;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .pomo-mode-btn.active {
+    background: #38bdf8;
+    color: #0b101b;
+  }
+
+  .pomo-center {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    -webkit-flex: 1;
+    flex: 1;
+  }
+
+  .pomo-ring-wrap {
+    position: relative;
+    width: 118px;
+    height: 118px;
+  }
+
+  .pomo-svg {
+    width: 118px;
+    height: 118px;
+    -webkit-transform: rotate(-90deg);
+    transform: rotate(-90deg);
+  }
+
+  .pomo-time-text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+  }
+
+  .pomo-digits {
+    font-size: 27px;
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pomo-state {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .pomo-controls {
+    display: -webkit-flex;
+    display: flex;
+    margin-top: 8px;
+  }
+
+  .pomo-btn {
+    -webkit-flex: 1;
+    flex: 1;
+    height: 36px;
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pomo-btn-primary {
+    background: #38bdf8;
+    color: #0b101b;
+    margin-right: 8px;
+  }
+  .pomo-btn-primary.running {
+    background: #f59e0b;
+    color: #0b101b;
+  }
+  .pomo-btn-secondary {
+    background: rgba(255, 255, 255, 0.09);
+    color: #e2e8f0;
+    max-width: 74px;
+  }
+
+  /* ================= TASKS & SCHEDULE CARD ================= */
+  .tasks-card {
+    height: 100%;
+  }
+
+  .tab-bar {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-right: 6px;
+  }
+  .tab-btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+  }
+
+  .task-input-row {
+    display: -webkit-flex;
+    display: flex;
+    margin-bottom: 10px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .task-input {
+    -webkit-flex: 1;
+    flex: 1;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    padding: 0 12px;
+    font-size: 14px;
+    outline: none;
+    margin-right: 8px;
+  }
+  .task-input:focus {
+    border-color: #38bdf8;
+  }
+
+  .time-input {
+    width: 82px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    padding: 0 8px;
+    font-size: 14px;
+    outline: none;
+    margin-right: 8px;
+    text-align: center;
+  }
+
+  .task-add-btn {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: none;
+    background: #38bdf8;
+    color: #0b101b;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .task-list {
+    -webkit-flex: 1;
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .task-item {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    padding: 9px 12px;
+    margin-bottom: 7px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .task-left {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .task-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 2px solid #475569;
+    margin-right: 12px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #0b101b;
+    font-weight: 700;
+  }
+  .task-item.done .task-check {
+    background: #34d399;
+    border-color: #34d399;
+  }
+
+  .task-text {
+    font-size: 15px;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .task-item.done .task-text {
+    text-decoration: line-through;
+    color: #64748b;
+  }
+
+  .sched-time-badge {
+    font-size: 13px;
+    font-weight: 700;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+    padding: 3px 8px;
+    border-radius: 8px;
+    margin-right: 10px;
+    font-variant-numeric: tabular-nums;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .task-del {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 18px;
+    padding: 0 6px;
+    cursor: pointer;
+  }
+
+  .quote-footer {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 12px;
+    color: #94a3b8;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 100;
+    display: none;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+  }
+  .modal-backdrop.open {
+    display: -webkit-flex;
+    display: flex;
+  }
+
+  .modal-box {
+    width: 380px;
+    max-width: 90%;
+    background: #161f32;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #ffffff;
+  }
+
+  .modal-field {
+    margin-bottom: 12px;
+  }
+
+  .modal-field label {
+    display: block;
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 5px;
+  }
+
+  .modal-field input {
+    width: 100%;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    padding: 0 12px;
+    font-size: 15px;
+    outline: none;
+  }
+
+  .modal-actions {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: flex-end;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  .modal-btn {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 8px;
+  }
+  .modal-btn-cancel {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+  }
+  .modal-btn-save {
+    background: #38bdf8;
+    color: #0b101b;
+  }
+
+  /* Responsive fallback for narrow preview screens */
+  @media (max-width: 780px) {
+    html, body {
+      overflow: auto;
+      height: auto;
+    }
+    .app {
+      height: auto;
+      min-height: 100vh;
+    }
+    .main-grid {
+      -webkit-flex-direction: column;
+      flex-direction: column;
+    }
+    .col-left, .col-right {
+      width: 100%;
+      padding: 0;
+      height: auto;
+    }
+    .clock-wrap, .weather-wrap, .row-right-top, .row-right-bottom {
+      height: auto;
+      padding: 0;
+      margin-bottom: 12px;
+    }
+    .row-right-top {
+      -webkit-flex-direction: column;
+      flex-direction: column;
+    }
+    .half-left, .half-right {
+      width: 100%;
+      padding: 0;
+      margin-bottom: 12px;
+    }
+    .clock-hm {
+      font-size: 64px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="dim-overlay"></div>
+
+<div class="app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div id="statusDot" class="status-dot"></div>
+      <div id="greetingText" class="greeting-text">智慧資訊看板</div>
+    </div>
+    <div class="topbar-right">
+      <select id="citySelect" class="city-select" aria-label="選擇城市"></select>
+      <button id="dimBtn" class="pill-btn" type="button">夜間柔光</button>
+      <button id="refreshBtn" class="pill-btn" type="button">更新天氣</button>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="main-grid">
+    <!-- Left Column: Clock + Weather -->
+    <div class="col-left">
+      <div class="clock-wrap">
+        <div class="card clock-card">
+          <div>
+            <div class="clock-time-row">
+              <div id="clockHM" class="clock-hm">00:00</div>
+              <div id="clockSec" class="clock-sec">00</div>
+            </div>
+            <div class="clock-date-block">
+              <div id="clockDate" class="clock-date">載入中...</div>
+              <div id="clockLunar" class="clock-lunar">農曆計算中...</div>
+            </div>
+          </div>
+          <div class="day-progress-wrap">
+            <div class="day-progress-meta">
+              <span>今日進度</span>
+              <span id="dayProgressPct">0%</span>
+            </div>
+            <div class="day-progress-bar">
+              <div id="dayProgressFill" class="day-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="weather-wrap">
+        <div class="card weather-card">
+          <div class="card-header">
+            <div id="weatherTitle" class="card-title">即時天氣</div>
+            <div id="weatherUpdated" style="font-size:12px; color:#64748b;">更新中...</div>
+          </div>
+          <div class="weather-now">
+            <div class="weather-now-left">
+              <div id="weatherIconLg" class="weather-icon-lg"></div>
+              <div>
+                <div id="weatherTemp" class="weather-temp">--°</div>
+                <div id="weatherDesc" class="weather-desc">讀取氣象資料</div>
+              </div>
+            </div>
+            <div class="weather-metrics">
+              <div>體感 <strong id="weatherFeels">--°</strong></div>
+              <div>濕度 <strong id="weatherHum">--%</strong></div>
+              <div>降雨 <strong id="weatherRain">--%</strong></div>
+            </div>
+          </div>
+          <div id="forecastRow" class="forecast-row"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Countdown + Pomodoro + Tasks/Schedule -->
+    <div class="col-right">
+      <div class="row-right-top">
+        <!-- Countdown Card -->
+        <div class="half-left">
+          <div class="card countdown-card">
+            <div class="card-header">
+              <div class="card-title">倒數日</div>
+              <button id="addCdBtn" class="card-action" type="button">+ 新增</button>
+            </div>
+            <div id="cdList" class="countdown-list"></div>
+          </div>
+        </div>
+
+        <!-- Pomodoro Card -->
+        <div class="half-right">
+          <div class="card pomo-card">
+            <div class="pomo-modes">
+              <button class="pomo-mode-btn active" data-min="25" data-label="專注時間" type="button">專注 25</button>
+              <button class="pomo-mode-btn" data-min="5" data-label="短暫休息" type="button">短休 5</button>
+              <button class="pomo-mode-btn" data-min="15" data-label="長休息" type="button">長休 15</button>
+            </div>
+            <div class="pomo-center">
+              <div class="pomo-ring-wrap">
+                <svg class="pomo-svg" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"></circle>
+                  <circle id="pomoRing" cx="60" cy="60" r="52" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="pomo-time-text">
+                  <div id="pomoDigits" class="pomo-digits">25:00</div>
+                  <div id="pomoState" class="pomo-state">專注時間</div>
+                </div>
+              </div>
+            </div>
+            <div class="pomo-controls">
+              <button id="pomoStartBtn" class="pomo-btn pomo-btn-primary" type="button">開始</button>
+              <button id="pomoResetBtn" class="pomo-btn pomo-btn-secondary" type="button">重設</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tasks & Schedule Card -->
+      <div class="row-right-bottom">
+        <div class="card tasks-card">
+          <div class="card-header">
+            <div class="tab-bar">
+              <button id="tabTodo" class="tab-btn active" type="button">待辦事項 <span id="todoCount"></span></button>
+              <button id="tabSched" class="tab-btn" type="button">今日行程</button>
+            </div>
+            <button id="clearDoneBtn" class="card-action" type="button">清除已完成</button>
+          </div>
+
+          <div class="task-input-row">
+            <input id="schedTimeInput" class="time-input" type="text" placeholder="14:00" style="display:none;">
+            <input id="taskInput" class="task-input" type="text" placeholder="輸入新的待辦事項...">
+            <button id="taskAddBtn" class="task-add-btn" type="button">新增</button>
+          </div>
+
+          <div id="taskList" class="task-list"></div>
+
+          <div class="quote-footer">
+            <span id="dailyQuote">保持專注，把今天最重要的一件事做好。</span>
+            <span id="quoteRefresh" style="cursor:pointer; color:#38bdf8;">換一句</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Countdown Modal -->
+<div id="cdModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-title">新增倒數日</div>
+    <div class="modal-field">
+      <label for="cdNameInput">事件名稱</label>
+      <input id="cdNameInput" type="text" placeholder="例如：日本旅遊、專案發表">
+    </div>
+    <div class="modal-field">
+      <label for="cdDateInput">目標日期（YYYY-MM-DD）</label>
+      <input id="cdDateInput" type="text" placeholder="2027-02-06">
+    </div>
+    <div class="modal-actions">
+      <button id="cdCancelBtn" class="modal-btn modal-btn-cancel" type="button">取消</button>
+      <button id="cdSaveBtn" class="modal-btn modal-btn-save" type="button">儲存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= STORAGE HELPERS ================= */
+  function saveStore(key, val) {
+    try {
+      window.localStorage.setItem('ipad_dash_' + key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
+  function loadStore(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem('ipad_dash_' + key);
+      if (raw !== null && raw !== undefined) {
+        return JSON.parse(raw);
+      }
+    } catch (e) {}
+    return fallback;
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  /* ================= LUNAR CALENDAR (2020-2040, Pure ES5) ================= */
+  // Standard lunar data encoded: bits 16..19 = leap month (0 if none),
+  // bits 4..15 = 12 months (1=30 days, 0=29 days), bit 0..3 = leap month days (1=30, 0=29)
+  var LUNAR_START_YEAR = 2020;
+  var LUNAR_INFO = [
+    0x07954, // 2020 (leap 4)
+    0x06aa0, // 2021
+    0x0ad50, // 2022
+    0x05b52, // 2023 (leap 2)
+    0x04b60, // 2024
+    0x0a6e6, // 2025 (leap 6)
+    0x0a4e0, // 2026
+    0x0d260, // 2027
+    0x0ea65, // 2028 (leap 5)
+    0x0d530, // 2029
+    0x05aa0, // 2030
+    0x076a3, // 2031 (leap 3)
+    0x096d0, // 2032
+    0x04afb, // 2033 (leap 11)
+    0x04ad0, // 2034
+    0x0a4d0, // 2035
+    0x1d0b6, // 2036 (leap 6)
+    0x0d250, // 2037
+    0x0d520, // 2038
+    0x0dd45, // 2039 (leap 5)
+    0x0b5a0  // 2040
+  ];
+  // 2020 Lunar New Year is 2020-01-25
+  var LUNAR_BASE_UTC = Date.UTC(2020, 0, 25);
+  var LUNAR_MONTHS = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '臘'];
+  var LUNAR_DAYS = [
+    '初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+    '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+    '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'
+  ];
+  var ZODIAC = ['鼠','牛','虎','兔','龍','蛇','馬','羊','猴','雞','狗','豬'];
+  var STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  var BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+
+  function lLeapMonth(y) {
+    return LUNAR_INFO[y - LUNAR_START_YEAR] & 0xf;
+  }
+  function lLeapDays(y) {
+    if (lLeapMonth(y)) {
+      return (LUNAR_INFO[y - LUNAR_START_YEAR] & 0x10000) ? 30 : 29;
+    }
+    return 0;
+  }
+  function lMonthDays(y, m) {
+    return (LUNAR_INFO[y - LUNAR_START_YEAR] & (0x10000 >> m)) ? 30 : 29;
+  }
+  function lYearDays(y) {
+    var i, sum = 348;
+    var info = LUNAR_INFO[y - LUNAR_START_YEAR];
+    for (i = 0x8000; i > 0x8; i >>= 1) {
+      sum += (info & i) ? 1 : 0;
+    }
+    return sum + lLeapDays(y);
+  }
+  function getLunarString(dateObj) {
+    var targetUtc = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    var offset = Math.floor((targetUtc - LUNAR_BASE_UTC) / 86400000);
+    if (offset < 0) return '';
+    var y, daysInYear;
+    for (y = LUNAR_START_YEAR; y < LUNAR_START_YEAR + LUNAR_INFO.length && offset > 0; y++) {
+      daysInYear = lYearDays(y);
+      if (offset < daysInYear) break;
+      offset -= daysInYear;
+    }
+    if (y >= LUNAR_START_YEAR + LUNAR_INFO.length) return '';
+
+    var leap = lLeapMonth(y);
+    var isLeap = false;
+    var m, daysInMonth;
+    for (m = 1; m <= 12; m++) {
+      if (leap > 0 && m === (leap + 1) && !isLeap) {
+        --m;
+        isLeap = true;
+        daysInMonth = lLeapDays(y);
+      } else {
+        daysInMonth = lMonthDays(y, m);
+      }
+      if (offset < daysInMonth) break;
+      offset -= daysInMonth;
+      if (isLeap && m === leap) isLeap = false;
+    }
+    var stem = STEMS[(y - 4) % 10];
+    var branch = BRANCHES[(y - 4) % 12];
+    var animal = ZODIAC[(y - 4) % 12];
+    var mStr = (isLeap ? '閏' : '') + LUNAR_MONTHS[m - 1] + '月';
+    var dStr = LUNAR_DAYS[offset] || '';
+    return '農曆 ' + stem + branch + animal + '年 ' + mStr + dStr;
+  }
+
+  /* ================= CLOCK & THEME ================= */
+  var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+  function updateClock() {
+    var now = new Date();
+    var h = now.getHours();
+    var m = now.getMinutes();
+    var s = now.getSeconds();
+
+    document.getElementById('clockHM').textContent = pad2(h) + ':' + pad2(m);
+    document.getElementById('clockSec').textContent = pad2(s);
+
+    var dateStr = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + WEEKDAYS[now.getDay()];
+    document.getElementById('clockDate').textContent = dateStr;
+
+    var lunarStr = getLunarString(now);
+    document.getElementById('clockLunar').textContent = lunarStr || '台灣標準時間 (UTC+8)';
+
+    // Day progress
+    var totalSec = h * 3600 + m * 60 + s;
+    var pct = Math.round((totalSec / 86400) * 100);
+    document.getElementById('dayProgressPct').textContent = pct + '%';
+    document.getElementById('dayProgressFill').style.width = pct + '%';
+
+    // Greeting & subtle ambient theme
+    var greet = '晚安，注意休息';
+    var theme = 'theme-night';
+    if (h >= 5 && h < 11) {
+      greet = '早安，祝你有美好的一天';
+      theme = 'theme-morning';
+    } else if (h >= 11 && h < 17) {
+      greet = '午安，保持好節奏';
+      theme = '';
+    } else if (h >= 17 && h < 21) {
+      greet = '傍晚好，辛苦了';
+      theme = 'theme-sunset';
+    }
+    document.getElementById('greetingText').textContent = greet;
+
+    var body = document.body;
+    var isDimmed = body.className.indexOf('dimmed') !== -1;
+    body.className = (theme ? theme + ' ' : '') + (isDimmed ? 'dimmed' : '');
+  }
+
+  /* ================= WEATHER (Open-Meteo, Taiwan Cities) ================= */
+  var CITIES = [
+    { name: '台北市', lat: 25.0330, lon: 121.5654 },
+    { name: '新北市', lat: 25.0120, lon: 121.4657 },
+    { name: '桃園市', lat: 24.9936, lon: 121.3010 },
+    { name: '新竹市', lat: 24.8138, lon: 120.9675 },
+    { name: '台中市', lat: 24.1477, lon: 120.6736 },
+    { name: '彰化縣', lat: 24.0518, lon: 120.5161 },
+    { name: '嘉義市', lat: 23.4801, lon: 120.4491 },
+    { name: '台南市', lat: 22.9999, lon: 120.2269 },
+    { name: '高雄市', lat: 22.6273, lon: 120.3014 },
+    { name: '屏東縣', lat: 22.6762, lon: 120.4929 },
+    { name: '宜蘭縣', lat: 24.7570, lon: 121.7530 },
+    { name: '花蓮縣', lat: 23.9872, lon: 121.6016 },
+    { name: '台東縣', lat: 22.7583, lon: 121.1444 },
+    { name: '澎湖縣', lat: 23.5712, lon: 119.5793 }
+  ];
+
+  var selectedCityIdx = loadStore('cityIdx', 0);
+  if (selectedCityIdx < 0 || selectedCityIdx >= CITIES.length) selectedCityIdx = 0;
+
+  var citySelect = document.getElementById('citySelect');
+  (function initCitySelect() {
+    var i, opt;
+    for (i = 0; i < CITIES.length; i++) {
+      opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = CITIES[i].name;
+      if (i === selectedCityIdx) opt.selected = true;
+      citySelect.appendChild(opt);
+    }
+    citySelect.onchange = function () {
+      selectedCityIdx = parseInt(citySelect.value, 10) || 0;
+      saveStore('cityIdx', selectedCityIdx);
+      fetchWeather();
+    };
+  })();
+
+  function weatherCodeInfo(code) {
+    if (code === 0) return { text: '晴朗無雲', type: 'sun' };
+    if (code <= 2) return { text: '晴時多雲', type: 'partly' };
+    if (code === 3) return { text: '多雲陰天', type: 'cloud' };
+    if (code === 45 || code === 48) return { text: '有霧', type: 'cloud' };
+    if (code >= 51 && code <= 67) return { text: '有雨', type: 'rain' };
+    if (code >= 80 && code <= 82) return { text: '短暫陣雨', type: 'rain' };
+    if (code >= 95) return { text: '雷陣雨', type: 'storm' };
+    return { text: '多雲', type: 'partly' };
+  }
+
+  function weatherSvg(type, size) {
+    var s = size || 48;
+    if (type === 'sun') {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="#fbbf24"/><g stroke="#fbbf24" stroke-width="4" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/><line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/><line x1="14" y1="14" x2="18" y2="18"/><line x1="46" y1="46" x2="50" y2="50"/><line x1="14" y1="50" x2="18" y2="46"/><line x1="46" y1="18" x2="50" y2="14"/></g></svg>';
+    }
+    if (type === 'partly') {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><circle cx="25" cy="24" r="11" fill="#fbbf24"/><path d="M22 48h24a10 10 0 0 0 2-19.8A13 13 0 0 0 23 26a11 11 0 0 0-1 22z" fill="#e2e8f0"/></svg>';
+    }
+    if (type === 'rain') {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><path d="M18 40h28a10 10 0 0 0 2-19.8A13 13 0 0 0 23 18a11 11 0 0 0-5 22z" fill="#cbd5e1"/><g stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"><line x1="22" y1="46" x2="19" y2="54"/><line x1="32" y1="46" x2="29" y2="54"/><line x1="42" y1="46" x2="39" y2="54"/></g></svg>';
+    }
+    if (type === 'storm') {
+      return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><path d="M18 38h28a10 10 0 0 0 2-19.8A13 13 0 0 0 23 16a11 11 0 0 0-5 22z" fill="#94a3b8"/><polygon points="34,38 25,50 32,50 29,60 40,46 33,46" fill="#fbbf24"/></svg>';
+    }
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64"><path d="M18 46h28a10 10 0 0 0 2-19.8A13 13 0 0 0 23 24a11 11 0 0 0-5 22z" fill="#cbd5e1"/></svg>';
+  }
+
+  function renderWeather(data, isDemo) {
+    var city = CITIES[selectedCityIdx];
+    document.getElementById('weatherTitle').textContent = city.name + ' 即時天氣';
+
+    var cur = data.current;
+    var info = weatherCodeInfo(cur.weather_code);
+    document.getElementById('weatherIconLg').innerHTML = weatherSvg(info.type, 64);
+    document.getElementById('weatherTemp').textContent = Math.round(cur.temperature_2m) + '°';
+    document.getElementById('weatherDesc').textContent = info.text;
+    document.getElementById('weatherFeels').textContent = Math.round(cur.apparent_temperature) + '°';
+    document.getElementById('weatherHum').textContent = Math.round(cur.relative_humidity_2m) + '%';
+
+    var todayRain = (data.daily && data.daily.precipitation_probability_max) ? data.daily.precipitation_probability_max[0] : 0;
+    document.getElementById('weatherRain').textContent = (todayRain !== null && todayRain !== undefined ? todayRain : 0) + '%';
+
+    var now = new Date();
+    var dot = document.getElementById('statusDot');
+    if (isDemo) {
+      document.getElementById('weatherUpdated').textContent = '離線預覽資料';
+      dot.className = 'status-dot offline';
+    } else {
+      document.getElementById('weatherUpdated').textContent = '更新於 ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      dot.className = 'status-dot';
+    }
+
+    var row = document.getElementById('forecastRow');
+    row.innerHTML = '';
+    var dayNames = ['日', '一', '二', '三', '四', '五', '六'];
+    var i, d, label, fInfo, hi, lo, rp, html;
+    for (i = 0; i < 4; i++) {
+      if (!data.daily || !data.daily.time[i]) break;
+      var parts = data.daily.time[i].split('-');
+      d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      label = i === 0 ? '今天' : (i === 1 ? '明天' : '週' + dayNames[d.getDay()]);
+      fInfo = weatherCodeInfo(data.daily.weather_code[i]);
+      hi = Math.round(data.daily.temperature_2m_max[i]);
+      lo = Math.round(data.daily.temperature_2m_min[i]);
+      rp = data.daily.precipitation_probability_max[i] || 0;
+
+      var card = document.createElement('div');
+      card.className = 'forecast-day';
+      html = '<div class="forecast-label">' + label + '</div>' +
+             '<div class="forecast-icon">' + weatherSvg(fInfo.type, 30) + '</div>' +
+             '<div class="forecast-temps">' + hi + '°<span>' + lo + '°</span></div>' +
+             '<div class="forecast-rain">💧 ' + rp + '%</div>';
+      card.innerHTML = html;
+      row.appendChild(card);
+    }
+  }
+
+  function getDemoWeather() {
+    var today = new Date();
+    var dates = [];
+    var i, d;
+    for (i = 0; i < 4; i++) {
+      d = new Date(today.getTime() + i * 86400000);
+      dates.push(d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()));
+    }
+    return {
+      current: {
+        temperature_2m: 21,
+        apparent_temperature: 20,
+        relative_humidity_2m: 68,
+        weather_code: 2
+      },
+      daily: {
+        time: dates,
+        weather_code: [2, 61, 1, 0],
+        temperature_2m_max: [23, 20, 22, 24],
+        temperature_2m_min: [17, 16, 16, 18],
+        precipitation_probability_max: [20, 70, 15, 10]
+      }
+    };
+  }
+
+  function fetchWeather() {
+    var city = CITIES[selectedCityIdx];
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat +
+              '&longitude=' + city.lon +
+              '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code' +
+              '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+              '&timezone=Asia%2FTaipei&forecast_days=4';
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 8000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            var json = JSON.parse(xhr.responseText);
+            if (json && json.current && json.daily) {
+              renderWeather(json, false);
+              return;
+            }
+          } catch (e) {}
+        }
+        renderWeather(getDemoWeather(), true);
+      }
+    };
+    xhr.ontimeout = function () {
+      renderWeather(getDemoWeather(), true);
+    };
+    xhr.onerror = function () {
+      renderWeather(getDemoWeather(), true);
+    };
+    try {
+      xhr.send();
+    } catch (e) {
+      renderWeather(getDemoWeather(), true);
+    }
+  }
+
+  /* ================= COUNTDOWN WIDGET ================= */
+  var defaultCountdowns = [
+    { id: 1, name: '農曆新年', date: '2027-02-06' },
+    { id: 2, name: '清明連假', date: '2027-04-05' }
+  ];
+  var countdowns = loadStore('countdowns', defaultCountdowns);
+
+  function calcDaysLeft(dateStr) {
+    var parts = dateStr.split('-');
+    if (parts.length !== 3) return 0;
+    var target = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.ceil((target.getTime() - today.getTime()) / 86400000);
+  }
+
+  function renderCountdowns() {
+    var list = document.getElementById('cdList');
+    list.innerHTML = '';
+    if (!countdowns.length) {
+      list.innerHTML = '<div style="color:#64748b; font-size:13px; text-align:center; padding-top:32px;">點右上角「+ 新增」加入重要日期</div>';
+      return;
+    }
+    var i, item, days, unit, el;
+    for (i = 0; i < countdowns.length; i++) {
+      item = countdowns[i];
+      days = calcDaysLeft(item.date);
+      unit = days >= 0 ? '天' : '天前';
+      el = document.createElement('div');
+      el.className = 'cd-item color-' + ((i % 3) + 1);
+      el.innerHTML =
+        '<div class="cd-info">' +
+          '<div class="cd-name"></div>' +
+          '<div class="cd-date">' + item.date + '</div>' +
+        '</div>' +
+        '<div class="cd-right">' +
+          '<span class="cd-days">' + Math.abs(days) + '</span>' +
+          '<span class="cd-unit">' + unit + '</span>' +
+          '<button class="cd-del" data-id="' + item.id + '" type="button" aria-label="刪除">&times;</button>' +
+        '</div>';
+      el.querySelector('.cd-name').textContent = item.name;
+      list.appendChild(el);
+    }
+
+    var dels = list.querySelectorAll('.cd-del');
+    for (i = 0; i < dels.length; i++) {
+      dels[i].onclick = function () {
+        var id = parseInt(this.getAttribute('data-id'), 10);
+        var next = [];
+        for (var j = 0; j < countdowns.length; j++) {
+          if (countdowns[j].id !== id) next.push(countdowns[j]);
+        }
+        countdowns = next;
+        saveStore('countdowns', countdowns);
+        renderCountdowns();
+      };
+    }
+  }
+
+  var cdModal = document.getElementById('cdModal');
+  document.getElementById('addCdBtn').onclick = function () {
+    document.getElementById('cdNameInput').value = '';
+    var d = new Date(new Date().getTime() + 30 * 86400000);
+    document.getElementById('cdDateInput').value = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    cdModal.className = 'modal-backdrop open';
+  };
+  document.getElementById('cdCancelBtn').onclick = function () {
+    cdModal.className = 'modal-backdrop';
+  };
+  document.getElementById('cdSaveBtn').onclick = function () {
+    var name = document.getElementById('cdNameInput').value.replace(/^\s+|\s+$/g, '');
+    var date = document.getElementById('cdDateInput').value.replace(/^\s+|\s+$/g, '');
+    if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      alert('請輸入名稱，以及 YYYY-MM-DD 格式的日期');
+      return;
+    }
+    countdowns.push({ id: new Date().getTime(), name: name, date: date });
+    saveStore('countdowns', countdowns);
+    renderCountdowns();
+    cdModal.className = 'modal-backdrop';
+  };
+
+  /* ================= POMODORO TIMER ================= */
+  var pomoTotal = 25 * 60;
+  var pomoLeft = 25 * 60;
+  var pomoLabel = '專注時間';
+  var pomoRunning = false;
+  var pomoTimer = null;
+  var CIRCUMFERENCE = 2 * Math.PI * 52;
+
+  function renderPomo() {
+    var m = Math.floor(pomoLeft / 60);
+    var s = pomoLeft % 60;
+    document.getElementById('pomoDigits').textContent = pad2(m) + ':' + pad2(s);
+    document.getElementById('pomoState').textContent = pomoRunning ? (pomoLabel + '中...') : pomoLabel;
+
+    var ratio = pomoTotal > 0 ? (pomoLeft / pomoTotal) : 0;
+    var offset = CIRCUMFERENCE * (1 - ratio);
+    document.getElementById('pomoRing').setAttribute('stroke-dashoffset', offset.toFixed(2));
+
+    var startBtn = document.getElementById('pomoStartBtn');
+    if (pomoRunning) {
+      startBtn.textContent = '暫停';
+      startBtn.className = 'pomo-btn pomo-btn-primary running';
+    } else {
+      startBtn.textContent = pomoLeft < pomoTotal && pomoLeft > 0 ? '繼續' : '開始';
+      startBtn.className = 'pomo-btn pomo-btn-primary';
+    }
+  }
+
+  function stopPomo() {
+    if (pomoTimer) {
+      clearInterval(pomoTimer);
+      pomoTimer = null;
+    }
+    pomoRunning = false;
+  }
+
+  document.getElementById('pomoStartBtn').onclick = function () {
+    if (pomoRunning) {
+      stopPomo();
+      renderPomo();
+      return;
+    }
+    if (pomoLeft <= 0) pomoLeft = pomoTotal;
+    pomoRunning = true;
+    renderPomo();
+    pomoTimer = setInterval(function () {
+      pomoLeft--;
+      if (pomoLeft <= 0) {
+        pomoLeft = 0;
+        stopPomo();
+        document.getElementById('pomoState').textContent = '時間到！';
+      }
+      renderPomo();
+    }, 1000);
+  };
+
+  document.getElementById('pomoResetBtn').onclick = function () {
+    stopPomo();
+    pomoLeft = pomoTotal;
+    renderPomo();
+  };
+
+  var modeBtns = document.querySelectorAll('.pomo-mode-btn');
+  for (var mb = 0; mb < modeBtns.length; mb++) {
+    modeBtns[mb].onclick = function () {
+      stopPomo();
+      for (var k = 0; k < modeBtns.length; k++) {
+        modeBtns[k].className = 'pomo-mode-btn';
+      }
+      this.className = 'pomo-mode-btn active';
+      var mins = parseInt(this.getAttribute('data-min'), 10) || 25;
+      pomoLabel = this.getAttribute('data-label') || '專注時間';
+      pomoTotal = mins * 60;
+      pomoLeft = pomoTotal;
+      renderPomo();
+    };
+  }
+
+  /* ================= TASKS & SCHEDULE ================= */
+  var activeTab = 'todo'; // 'todo' or 'sched'
+  var todos = loadStore('todos', [
+    { id: 1, text: '將這個頁面「加入主畫面」變成全螢幕看板', done: false },
+    { id: 2, text: '設定 iPad 自動鎖定為「永不」', done: false },
+    { id: 3, text: '幫智慧插座設定定時充電排程', done: false }
+  ]);
+  var schedules = loadStore('schedules', [
+    { id: 1, time: '09:30', text: '晨間站會與今日規劃' },
+    { id: 2, time: '14:00', text: '專注處理重點專案' },
+    { id: 3, time: '20:00', text: '運動伸展 30 分鐘' }
+  ]);
+
+  function renderTasks() {
+    var list = document.getElementById('taskList');
+    list.innerHTML = '';
+
+    var doneCount = 0;
+    for (var c = 0; c < todos.length; c++) {
+      if (todos[c].done) doneCount++;
+    }
+    document.getElementById('todoCount').textContent = '(' + doneCount + '/' + todos.length + ')';
+
+    var clearBtn = document.getElementById('clearDoneBtn');
+    var timeIn = document.getElementById('schedTimeInput');
+    var textIn = document.getElementById('taskInput');
+
+    if (activeTab === 'todo') {
+      clearBtn.style.display = 'inline-block';
+      timeIn.style.display = 'none';
+      textIn.placeholder = '輸入新的待辦事項...';
+
+      if (!todos.length) {
+        list.innerHTML = '<div style="color:#64748b; font-size:13px; text-align:center; padding-top:26px;">太棒了，目前沒有待辦事項！</div>';
+        return;
+      }
+
+      for (var i = 0; i < todos.length; i++) {
+        (function (item) {
+          var el = document.createElement('div');
+          el.className = 'task-item' + (item.done ? ' done' : '');
+          el.innerHTML =
+            '<div class="task-left">' +
+              '<div class="task-check">' + (item.done ? '✓' : '') + '</div>' +
+              '<div class="task-text"></div>' +
+            '</div>' +
+            '<button class="task-del" type="button" aria-label="刪除">&times;</button>';
+          el.querySelector('.task-text').textContent = item.text;
+          el.querySelector('.task-left').onclick = function () {
+            item.done = !item.done;
+            saveStore('todos', todos);
+            renderTasks();
+          };
+          el.querySelector('.task-del').onclick = function () {
+            var next = [];
+            for (var j = 0; j < todos.length; j++) {
+              if (todos[j].id !== item.id) next.push(todos[j]);
+            }
+            todos = next;
+            saveStore('todos', todos);
+            renderTasks();
+          };
+          list.appendChild(el);
+        })(todos[i]);
+      }
+    } else {
+      clearBtn.style.display = 'none';
+      timeIn.style.display = 'block';
+      textIn.placeholder = '輸入行程內容...';
+
+      schedules.sort(function (a, b) {
+        return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0);
+      });
+
+      if (!schedules.length) {
+        list.innerHTML = '<div style="color:#64748b; font-size:13px; text-align:center; padding-top:26px;">今日尚無排定行程</div>';
+        return;
+      }
+
+      for (var k = 0; k < schedules.length; k++) {
+        (function (item) {
+          var el = document.createElement('div');
+          el.className = 'task-item';
+          el.innerHTML =
+            '<div class="task-left">' +
+              '<span class="sched-time-badge"></span>' +
+              '<div class="task-text"></div>' +
+            '</div>' +
+            '<button class="task-del" type="button" aria-label="刪除">&times;</button>';
+          el.querySelector('.sched-time-badge').textContent = item.time;
+          el.querySelector('.task-text').textContent = item.text;
+          el.querySelector('.task-del').onclick = function () {
+            var next = [];
+            for (var j = 0; j < schedules.length; j++) {
+              if (schedules[j].id !== item.id) next.push(schedules[j]);
+            }
+            schedules = next;
+            saveStore('schedules', schedules);
+            renderTasks();
+          };
+          list.appendChild(el);
+        })(schedules[k]);
+      }
+    }
+  }
+
+  function addTaskOrSched() {
+    var input = document.getElementById('taskInput');
+    var val = input.value.replace(/^\s+|\s+$/g, '');
+    if (!val) return;
+    if (activeTab === 'todo') {
+      todos.unshift({ id: new Date().getTime(), text: val, done: false });
+      saveStore('todos', todos);
+    } else {
+      var tInput = document.getElementById('schedTimeInput');
+      var tVal = tInput.value.replace(/^\s+|\s+$/g, '') || '全天';
+      schedules.push({ id: new Date().getTime(), time: tVal, text: val });
+      saveStore('schedules', schedules);
+      tInput.value = '';
+    }
+    input.value = '';
+    renderTasks();
+  }
+
+  document.getElementById('taskAddBtn').onclick = addTaskOrSched;
+  document.getElementById('taskInput').onkeypress = function (e) {
+    if ((e || window.event).keyCode === 13) addTaskOrSched();
+  };
+
+  document.getElementById('tabTodo').onclick = function () {
+    activeTab = 'todo';
+    document.getElementById('tabTodo').className = 'tab-btn active';
+    document.getElementById('tabSched').className = 'tab-btn';
+    renderTasks();
+  };
+  document.getElementById('tabSched').onclick = function () {
+    activeTab = 'sched';
+    document.getElementById('tabTodo').className = 'tab-btn';
+    document.getElementById('tabSched').className = 'tab-btn active';
+    renderTasks();
+  };
+
+  document.getElementById('clearDoneBtn').onclick = function () {
+    var next = [];
+    for (var i = 0; i < todos.length; i++) {
+      if (!todos[i].done) next.push(todos[i]);
+    }
+    todos = next;
+    saveStore('todos', todos);
+    renderTasks();
+  };
+
+  /* ================= DAILY QUOTES ================= */
+  var QUOTES = [
+    '保持專注，把今天最重要的一件事做好。',
+    '完成比完美更重要，先開始就贏了一半。',
+    '慢一點沒關係，只要方向對就一直在前進。',
+    '把精力留給真正重要的事與人。',
+    '每一個微小的進步，累積起來都是巨大的改變。',
+    '記得多喝水、起來伸展一下，照顧好自己。',
+    '專注當下，焦慮自然會變小。'
+  ];
+  var quoteIdx = new Date().getDate() % QUOTES.length;
+  function showQuote() {
+    document.getElementById('dailyQuote').textContent = QUOTES[quoteIdx];
+  }
+  document.getElementById('quoteRefresh').onclick = function () {
+    quoteIdx = (quoteIdx + 1) % QUOTES.length;
+    showQuote();
+  };
+
+  /* ================= TOP BAR ACTIONS ================= */
+  var dimBtn = document.getElementById('dimBtn');
+  var isDim = loadStore('dimmed', false);
+  function applyDim() {
+    var body = document.body;
+    if (isDim) {
+      if (body.className.indexOf('dimmed') === -1) body.className += ' dimmed';
+      dimBtn.className = 'pill-btn active';
+      dimBtn.textContent = '夜間柔光：開';
+    } else {
+      body.className = body.className.replace(/\bdimmed\b/g, '').replace(/\s+/g, ' ');
+      dimBtn.className = 'pill-btn';
+      dimBtn.textContent = '夜間柔光';
+    }
+  }
+  dimBtn.onclick = function () {
+    isDim = !isDim;
+    saveStore('dimmed', isDim);
+    applyDim();
+  };
+
+  document.getElementById('refreshBtn').onclick = function () {
+    document.getElementById('weatherUpdated').textContent = '更新中...';
+    fetchWeather();
+  };
+
+  /* ================= BOOTSTRAP ================= */
+  updateClock();
+  applyDim();
+  renderCountdowns();
+  renderPomo();
+  renderTasks();
+  showQuote();
+  fetchWeather();
+
+  setInterval(updateClock, 1000);
+  setInterval(fetchWeather, 30 * 60 * 1000); // Auto-refresh weather every 30 min
+  setInterval(renderCountdowns, 60 * 60 * 1000); // Refresh countdowns every hour
+})();
+</script>
+</body>
+</html>
