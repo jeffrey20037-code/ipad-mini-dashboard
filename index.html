@@ -834,6 +834,29 @@
     flex-shrink: 0;
   }
 
+  .sched-time-badge.allday {
+    color: #a78bfa;
+    background: rgba(167, 139, 250, 0.16);
+  }
+
+  .gcal-date-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #94a3b8;
+    margin: 6px 0 5px 2px;
+    letter-spacing: 0.4px;
+  }
+  .gcal-date-label:first-child {
+    margin-top: 0;
+  }
+
+  .gcal-hint {
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.5;
+    margin-top: 6px;
+  }
+
   .task-del {
     background: none;
     border: none;
@@ -1102,12 +1125,15 @@
           <div class="card-header">
             <div class="tab-bar">
               <button id="tabTodo" class="tab-btn active" type="button">待辦事項 <span id="todoCount"></span></button>
-              <button id="tabSched" class="tab-btn" type="button">今日行程</button>
+              <button id="tabSched" class="tab-btn" type="button">Google 日曆 / 行程</button>
             </div>
-            <button id="clearDoneBtn" class="card-action" type="button">清除已完成</button>
+            <div>
+              <button id="gcalConfigBtn" class="card-action" type="button" style="display:none;">設定日曆</button>
+              <button id="clearDoneBtn" class="card-action" type="button">清除已完成</button>
+            </div>
           </div>
 
-          <div class="task-input-row">
+          <div id="taskInputRow" class="task-input-row">
             <input id="schedTimeInput" class="time-input" type="text" placeholder="14:00" style="display:none;">
             <input id="taskInput" class="task-input" type="text" placeholder="輸入新的待辦事項...">
             <button id="taskAddBtn" class="task-add-btn" type="button">新增</button>
@@ -1140,6 +1166,22 @@
     <div class="modal-actions">
       <button id="cdCancelBtn" class="modal-btn modal-btn-cancel" type="button">取消</button>
       <button id="cdSaveBtn" class="modal-btn modal-btn-save" type="button">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Google Calendar Settings Modal -->
+<div id="gcalModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-title">連接 Google 日曆</div>
+    <div class="modal-field">
+      <label for="gcalUrlInput">Google Apps Script 網頁應用程式網址</label>
+      <input id="gcalUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="gcal-hint">網址只會儲存在這台 iPad 本機，不會上傳到網路。留空並儲存即可切回手動行程模式。</div>
+    </div>
+    <div class="modal-actions">
+      <button id="gcalCancelBtn" class="modal-btn modal-btn-cancel" type="button">取消</button>
+      <button id="gcalSaveBtn" class="modal-btn modal-btn-save" type="button">儲存並同步</button>
     </div>
   </div>
 </div>
@@ -1645,8 +1687,11 @@
     };
   }
 
-  /* ================= TASKS & SCHEDULE ================= */
-  var activeTab = 'todo'; // 'todo' or 'sched'
+  /* ================= TASKS & GOOGLE CALENDAR SCHEDULE ================= */
+  var gcalUrl = loadStore('gcalUrl', '');
+  var gcalEvents = [];
+  var gcalStatus = ''; // '', 'loading', 'error', 'ok'
+  var activeTab = gcalUrl ? 'sched' : 'todo';
   var todos = loadStore('todos', [
     { id: 1, text: '將這個頁面「加入主畫面」變成全螢幕看板', done: false },
     { id: 2, text: '設定 iPad 自動鎖定為「永不」', done: false },
@@ -1657,6 +1702,73 @@
     { id: 2, time: '14:00', text: '專注處理重點專案' },
     { id: 3, time: '20:00', text: '運動伸展 30 分鐘' }
   ]);
+
+  function formatGcalDateLabel(dateStr) {
+    var now = new Date();
+    var todayStr = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+    var tmr = new Date(now.getTime() + 86400000);
+    var tmrStr = tmr.getFullYear() + '-' + pad2(tmr.getMonth() + 1) + '-' + pad2(tmr.getDate());
+    if (dateStr === todayStr) return '今天（' + dateStr.slice(5) + '）';
+    if (dateStr === tmrStr) return '明天（' + dateStr.slice(5) + '）';
+    var parts = dateStr.split('-');
+    var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    var w = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
+    return parseInt(parts[1], 10) + '/' + parseInt(parts[2], 10) + '（週' + w + '）';
+  }
+
+  function fetchGcal() {
+    if (!gcalUrl) {
+      gcalEvents = [];
+      gcalStatus = '';
+      if (activeTab === 'sched') renderTasks();
+      return;
+    }
+    gcalStatus = 'loading';
+    if (activeTab === 'sched') renderTasks();
+
+    var cbName = 'gcalCb_' + new Date().getTime() + '_' + Math.floor(Math.random() * 10000);
+    var done = false;
+    var scriptEl = document.createElement('script');
+
+    function cleanup() {
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (scriptEl && scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+    }
+
+    var timer = setTimeout(function () {
+      if (done) return;
+      done = true;
+      cleanup();
+      gcalStatus = 'error';
+      if (activeTab === 'sched') renderTasks();
+    }, 10000);
+
+    window[cbName] = function (data) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cleanup();
+      if (data && data.ok && data.events) {
+        gcalEvents = data.events;
+        gcalStatus = 'ok';
+      } else {
+        gcalStatus = 'error';
+      }
+      if (activeTab === 'sched') renderTasks();
+    };
+
+    var sep = gcalUrl.indexOf('?') === -1 ? '?' : '&';
+    scriptEl.src = gcalUrl + sep + 'callback=' + cbName + '&_t=' + new Date().getTime();
+    scriptEl.onerror = function () {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cleanup();
+      gcalStatus = 'error';
+      if (activeTab === 'sched') renderTasks();
+    };
+    document.body.appendChild(scriptEl);
+  }
 
   function renderTasks() {
     var list = document.getElementById('taskList');
@@ -1669,11 +1781,19 @@
     document.getElementById('todoCount').textContent = '(' + doneCount + '/' + todos.length + ')';
 
     var clearBtn = document.getElementById('clearDoneBtn');
+    var gcalBtn = document.getElementById('gcalConfigBtn');
+    var inputRow = document.getElementById('taskInputRow');
     var timeIn = document.getElementById('schedTimeInput');
     var textIn = document.getElementById('taskInput');
 
+    document.getElementById('tabTodo').className = activeTab === 'todo' ? 'tab-btn active' : 'tab-btn';
+    document.getElementById('tabSched').className = activeTab === 'sched' ? 'tab-btn active' : 'tab-btn';
+
     if (activeTab === 'todo') {
       clearBtn.style.display = 'inline-block';
+      gcalBtn.style.display = 'none';
+      inputRow.style.display = '-webkit-flex';
+      inputRow.style.display = 'flex';
       timeIn.style.display = 'none';
       textIn.placeholder = '輸入新的待辦事項...';
 
@@ -1712,15 +1832,59 @@
       }
     } else {
       clearBtn.style.display = 'none';
+      gcalBtn.style.display = 'inline-block';
+      gcalBtn.textContent = gcalUrl ? '日曆設定' : '連接 Google 日曆';
+
+      if (gcalUrl) {
+        inputRow.style.display = 'none';
+        if (gcalStatus === 'loading' && !gcalEvents.length) {
+          list.innerHTML = '<div style="color:#94a3b8; font-size:13px; text-align:center; padding-top:28px;">正在同步 Google 日曆...</div>';
+          return;
+        }
+        if (gcalStatus === 'error' && !gcalEvents.length) {
+          list.innerHTML = '<div style="color:#fbbf24; font-size:13px; text-align:center; padding-top:24px;">無法讀取 Google 日曆，請檢查 Apps Script 網址與存取權限（需設為「所有人」）。</div>';
+          return;
+        }
+        if (!gcalEvents.length) {
+          list.innerHTML = '<div style="color:#64748b; font-size:13px; text-align:center; padding-top:28px;">未來 4 天沒有 Google 日曆行程</div>';
+          return;
+        }
+        var lastDate = '';
+        for (var g = 0; g < gcalEvents.length; g++) {
+          var ev = gcalEvents[g];
+          if (ev.date !== lastDate) {
+            lastDate = ev.date;
+            var lbl = document.createElement('div');
+            lbl.className = 'gcal-date-label';
+            lbl.textContent = formatGcalDateLabel(ev.date);
+            list.appendChild(lbl);
+          }
+          var row = document.createElement('div');
+          row.className = 'task-item';
+          var badgeText = ev.allDay ? '全天' : (ev.start + (ev.end ? ' - ' + ev.end : ''));
+          row.innerHTML =
+            '<div class="task-left">' +
+              '<span class="sched-time-badge' + (ev.allDay ? ' allday' : '') + '"></span>' +
+              '<div class="task-text"></div>' +
+            '</div>';
+          row.querySelector('.sched-time-badge').textContent = badgeText;
+          row.querySelector('.task-text').textContent = ev.title || '(無標題)';
+          list.appendChild(row);
+        }
+        return;
+      }
+
+      inputRow.style.display = '-webkit-flex';
+      inputRow.style.display = 'flex';
       timeIn.style.display = 'block';
-      textIn.placeholder = '輸入行程內容...';
+      textIn.placeholder = '輸入手動行程，或點右上角連接 Google 日曆...';
 
       schedules.sort(function (a, b) {
         return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0);
       });
 
       if (!schedules.length) {
-        list.innerHTML = '<div style="color:#64748b; font-size:13px; text-align:center; padding-top:26px;">今日尚無排定行程</div>';
+        list.innerHTML = '<div style="color:#64748b; font-size:13px; text-align:center; padding-top:26px;">今日尚無排定行程（可點右上角連接 Google 日曆）</div>';
         return;
       }
 
@@ -1776,15 +1940,34 @@
 
   document.getElementById('tabTodo').onclick = function () {
     activeTab = 'todo';
-    document.getElementById('tabTodo').className = 'tab-btn active';
-    document.getElementById('tabSched').className = 'tab-btn';
     renderTasks();
   };
   document.getElementById('tabSched').onclick = function () {
     activeTab = 'sched';
-    document.getElementById('tabTodo').className = 'tab-btn';
-    document.getElementById('tabSched').className = 'tab-btn active';
     renderTasks();
+  };
+
+  var gcalModal = document.getElementById('gcalModal');
+  document.getElementById('gcalConfigBtn').onclick = function () {
+    document.getElementById('gcalUrlInput').value = gcalUrl || '';
+    gcalModal.className = 'modal-backdrop open';
+  };
+  document.getElementById('gcalCancelBtn').onclick = function () {
+    gcalModal.className = 'modal-backdrop';
+  };
+  document.getElementById('gcalSaveBtn').onclick = function () {
+    var val = document.getElementById('gcalUrlInput').value.replace(/^\s+|\s+$/g, '');
+    gcalUrl = val;
+    saveStore('gcalUrl', gcalUrl);
+    gcalModal.className = 'modal-backdrop';
+    if (gcalUrl) {
+      activeTab = 'sched';
+      fetchGcal();
+    } else {
+      gcalEvents = [];
+      gcalStatus = '';
+      renderTasks();
+    }
   };
 
   document.getElementById('clearDoneBtn').onclick = function () {
@@ -1840,6 +2023,7 @@
   document.getElementById('refreshBtn').onclick = function () {
     document.getElementById('weatherUpdated').textContent = '更新中...';
     fetchWeather();
+    if (gcalUrl) fetchGcal();
   };
 
   /* ================= BOOTSTRAP ================= */
@@ -1850,9 +2034,11 @@
   renderTasks();
   showQuote();
   fetchWeather();
+  if (gcalUrl) fetchGcal();
 
   setInterval(updateClock, 1000);
   setInterval(fetchWeather, 30 * 60 * 1000); // Auto-refresh weather every 30 min
+  setInterval(function () { if (gcalUrl) fetchGcal(); }, 15 * 60 * 1000); // Auto-refresh Google Calendar every 15 min
   setInterval(renderCountdowns, 60 * 60 * 1000); // Refresh countdowns every hour
 })();
 </script>
