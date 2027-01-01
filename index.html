@@ -1172,6 +1172,199 @@
       min-height: 700px;
     }
   }
+
+  /* ================= THEME 2: 簡約純白 (Nordic Light) ================= */
+  body.style-light {
+    background-color: #eef2f7;
+    color: #0f172a;
+  }
+  body.style-light .bg-layer {
+    background: #eef2f7;
+    background-image:
+      radial-gradient(circle at 12% 12%, rgba(59, 130, 246, 0.12), transparent 45%),
+      radial-gradient(circle at 88% 85%, rgba(99, 102, 241, 0.10), transparent 48%);
+  }
+  body.style-light .greeting-text { color: #334155; }
+  body.style-light .pill-btn,
+  body.style-light .city-select {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #1e293b;
+  }
+  body.style-light .city-select option { background: #ffffff; color: #0f172a; }
+  body.style-light .pill-btn.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+  }
+  body.style-light .card {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+  }
+  body.style-light .clock-card {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+  }
+  body.style-light .clock-hm,
+  body.style-light .weather-temp,
+  body.style-light .pomo-digits,
+  body.style-light .cd-days { color: #0f172a; }
+  body.style-light .clock-sec { color: #2563eb; }
+  body.style-light .clock-date,
+  body.style-light .weather-desc,
+  body.style-light .weather-metrics strong,
+  body.style-light .cd-name,
+  body.style-light .task-text,
+  body.style-light .forecast-temps { color: #1e293b; }
+  body.style-light .clock-lunar,
+  body.style-light .card-title,
+  body.style-light .weather-metrics,
+  body.style-light .forecast-label,
+  body.style-light .cd-date,
+  body.style-light .cd-unit,
+  body.style-light .pomo-state,
+  body.style-light .gcal-date-label,
+  body.style-light .quote-footer { color: #64748b; }
+  body.style-light .day-progress-bar { background: rgba(15, 23, 42, 0.08); }
+  body.style-light .day-progress-fill { background: linear-gradient(90deg, #2563eb, #38bdf8); }
+  body.style-light .forecast-row,
+  body.style-light .quote-footer { border-top-color: rgba(15, 23, 42, 0.08); }
+  body.style-light .forecast-day,
+  body.style-light .cd-item,
+  body.style-light .task-item,
+  body.style-light .pomo-modes { background: rgba(15, 23, 42, 0.045); }
+  body.style-light .forecast-rain { color: #2563eb; }
+  body.style-light .pomo-mode-btn { color: #475569; }
+  body.style-light .pomo-mode-btn.active,
+  body.style-light .pomo-btn-primary,
+  body.style-light .task-add-btn { background: #2563eb; color: #ffffff; }
+  body.style-light .pomo-btn-primary.running { background: #d97706; color: #ffffff; }
+  body.style-light .pomo-btn-secondary { background: rgba(15, 23, 42, 0.08); color: #334155; }
+  body.style-light .tab-btn.active { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+  body.style-light .card-action { background: rgba(37, 99, 235, 0.1); color: #2563eb; }
+  body.style-light .task-input,
+  body.style-light .time-input {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.15);
+    color: #0f172a;
+  }
+  body.style-light .task-check { border-color: #94a3b8; }
+  body.style-light .sched-time-badge { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+  body.style-light .sched-time-badge.allday { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+  body.style-light .modal-box { background: #ffffff; border-color: rgba(15, 23, 42, 0.12); }
+  body.style-light .modal-title { color: #0f172a; }
+  body.style-light .modal-field input { background: #f8fafc; border-color: rgba(15, 23, 42, 0.15); color: #0f172a; }
+  body.style-light .modal-btn-cancel { background: rgba(15, 23, 42, 0.08); color: #334155; }
+  body.style-light .modal-btn-save { background: #2563eb; color: #ffffff; }
+
+  /* ================= THEME 3: 暖木書房 (Warm Espresso) ================= */
+  body.style-warm {
+    background-color: #16110d;
+    color: #f7efe6;
+  }
+  body.style-warm .bg-layer {
+    background: #16110d;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.16), transparent 46%),
+      radial-gradient(circle at 85% 85%, rgba(180, 83, 9, 0.14), transparent 48%);
+  }
+  body.style-warm .card {
+    background: rgba(34, 25, 19, 0.88);
+    border-color: rgba(251, 191, 36, 0.12);
+  }
+  body.style-warm .clock-card {
+    background: linear-gradient(145deg, rgba(44, 32, 24, 0.94), rgba(26, 19, 14, 0.94));
+  }
+  body.style-warm .clock-sec,
+  body.style-warm .forecast-rain,
+  body.style-warm .card-action,
+  body.style-warm .tab-btn.active,
+  body.style-warm .sched-time-badge { color: #fbbf24; }
+  body.style-warm .card-action,
+  body.style-warm .tab-btn.active,
+  body.style-warm .sched-time-badge { background: rgba(251, 191, 36, 0.14); }
+  body.style-warm .day-progress-fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  body.style-warm .pomo-mode-btn.active,
+  body.style-warm .pomo-btn-primary,
+  body.style-warm .task-add-btn,
+  body.style-warm .modal-btn-save { background: #f59e0b; color: #16110d; }
+  body.style-warm .city-select option,
+  body.style-warm .modal-box { background: #221913; }
+
+  /* ================= THEME 4: 森林靜謐 (Forest Sage) ================= */
+  body.style-forest {
+    background-color: #081512;
+    color: #ecfdf5;
+  }
+  body.style-forest .bg-layer {
+    background: #081512;
+    background-image:
+      radial-gradient(circle at 18% 18%, rgba(16, 185, 129, 0.16), transparent 46%),
+      radial-gradient(circle at 84% 82%, rgba(20, 184, 166, 0.14), transparent 48%);
+  }
+  body.style-forest .card {
+    background: rgba(14, 33, 28, 0.88);
+    border-color: rgba(52, 211, 153, 0.12);
+  }
+  body.style-forest .clock-card {
+    background: linear-gradient(145deg, rgba(18, 44, 37, 0.94), rgba(10, 26, 22, 0.94));
+  }
+  body.style-forest .clock-sec,
+  body.style-forest .forecast-rain,
+  body.style-forest .card-action,
+  body.style-forest .tab-btn.active,
+  body.style-forest .sched-time-badge { color: #34d399; }
+  body.style-forest .card-action,
+  body.style-forest .tab-btn.active,
+  body.style-forest .sched-time-badge { background: rgba(52, 211, 153, 0.14); }
+  body.style-forest .day-progress-fill { background: linear-gradient(90deg, #10b981, #2dd4bf); }
+  body.style-forest .pomo-mode-btn.active,
+  body.style-forest .pomo-btn-primary,
+  body.style-forest .task-add-btn,
+  body.style-forest .modal-btn-save { background: #34d399; color: #062019; }
+  body.style-forest .city-select option,
+  body.style-forest .modal-box { background: #0e211c; }
+
+  /* ================= THEME 5: 極黑終端 (Retro OLED) ================= */
+  body.style-retro {
+    background-color: #000000;
+    color: #e5e7eb;
+  }
+  body.style-retro .bg-layer {
+    background: #000000;
+    background-image: none;
+  }
+  body.style-retro .card,
+  body.style-retro .clock-card {
+    background: #0a0a0a;
+    border: 1px solid rgba(34, 197, 94, 0.28);
+    box-shadow: none;
+    border-radius: 14px;
+  }
+  body.style-retro .clock-hm,
+  body.style-retro .pomo-digits,
+  body.style-retro .weather-temp,
+  body.style-retro .cd-days {
+    font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  }
+  body.style-retro .clock-sec,
+  body.style-retro .forecast-rain,
+  body.style-retro .card-action,
+  body.style-retro .tab-btn.active,
+  body.style-retro .sched-time-badge { color: #22c55e; }
+  body.style-retro .card-action,
+  body.style-retro .tab-btn.active,
+  body.style-retro .sched-time-badge { background: rgba(34, 197, 94, 0.14); }
+  body.style-retro .day-progress-fill { background: #22c55e; }
+  body.style-retro .pomo-mode-btn.active,
+  body.style-retro .pomo-btn-primary,
+  body.style-retro .task-add-btn,
+  body.style-retro .modal-btn-save { background: #22c55e; color: #000000; }
+  body.style-retro .forecast-day,
+  body.style-retro .cd-item,
+  body.style-retro .task-item { background: #111111; }
+  body.style-retro .city-select option,
+  body.style-retro .modal-box { background: #0a0a0a; border-color: rgba(34, 197, 94, 0.35); }
 </style>
 </head>
 <body>
@@ -1186,9 +1379,10 @@
       <div id="greetingText" class="greeting-text">智慧資訊看板</div>
     </div>
     <div class="topbar-right">
+      <select id="styleSelect" class="city-select" aria-label="切換風格"></select>
       <select id="citySelect" class="city-select" aria-label="選擇城市"></select>
       <button id="dimBtn" class="pill-btn" type="button">夜間柔光</button>
-      <button id="refreshBtn" class="pill-btn" type="button">更新天氣</button>
+      <button id="refreshBtn" class="pill-btn" type="button">立即更新</button>
     </div>
   </div>
 
@@ -1511,10 +1705,8 @@
       theme = 'theme-sunset';
     }
     document.getElementById('greetingText').textContent = greet;
-
-    var body = document.body;
-    var isDimmed = body.className.indexOf('dimmed') !== -1;
-    body.className = (theme ? theme + ' ' : '') + (isDimmed ? 'dimmed' : '');
+    currentTimeTheme = theme;
+    applyBodyClasses();
   }
 
   /* ================= WEATHER (Open-Meteo, Taiwan Cities) ================= */
@@ -2174,25 +2366,69 @@
     showQuote();
   };
 
-  /* ================= TOP BAR ACTIONS ================= */
+  /* ================= TOP BAR ACTIONS & STYLE SWITCHER ================= */
+  var STYLES = [
+    { id: 'midnight', name: '風格：極夜霓虹', cls: '', ring: '#38bdf8' },
+    { id: 'light',    name: '風格：簡約純白', cls: 'style-light', ring: '#2563eb' },
+    { id: 'warm',     name: '風格：暖木書房', cls: 'style-warm', ring: '#f59e0b' },
+    { id: 'forest',   name: '風格：森林靜謐', cls: 'style-forest', ring: '#34d399' },
+    { id: 'retro',    name: '風格：極黑終端', cls: 'style-retro', ring: '#22c55e' }
+  ];
+  var currentTimeTheme = '';
+  var currentStyleId = loadStore('styleId', 'midnight');
   var dimBtn = document.getElementById('dimBtn');
   var isDim = loadStore('dimmed', false);
-  function applyDim() {
-    var body = document.body;
+
+  function getStyleObj(id) {
+    for (var i = 0; i < STYLES.length; i++) {
+      if (STYLES[i].id === id) return STYLES[i];
+    }
+    return STYLES[0];
+  }
+
+  function applyBodyClasses() {
+    var st = getStyleObj(currentStyleId);
+    var classes = [];
+    if (st.cls) {
+      classes.push(st.cls);
+    } else if (currentTimeTheme) {
+      classes.push(currentTimeTheme);
+    }
+    if (isDim) classes.push('dimmed');
+    document.body.className = classes.join(' ');
+
+    var ringEl = document.getElementById('pomoRing');
+    if (ringEl) ringEl.setAttribute('stroke', st.ring);
+
     if (isDim) {
-      if (body.className.indexOf('dimmed') === -1) body.className += ' dimmed';
       dimBtn.className = 'pill-btn active';
       dimBtn.textContent = '夜間柔光：開';
     } else {
-      body.className = body.className.replace(/\bdimmed\b/g, '').replace(/\s+/g, ' ');
       dimBtn.className = 'pill-btn';
       dimBtn.textContent = '夜間柔光';
     }
   }
+
+  var styleSelect = document.getElementById('styleSelect');
+  (function initStyleSelect() {
+    for (var i = 0; i < STYLES.length; i++) {
+      var opt = document.createElement('option');
+      opt.value = STYLES[i].id;
+      opt.textContent = STYLES[i].name;
+      if (STYLES[i].id === currentStyleId) opt.selected = true;
+      styleSelect.appendChild(opt);
+    }
+    styleSelect.onchange = function () {
+      currentStyleId = styleSelect.value || 'midnight';
+      saveStore('styleId', currentStyleId);
+      applyBodyClasses();
+    };
+  })();
+
   dimBtn.onclick = function () {
     isDim = !isDim;
     saveStore('dimmed', isDim);
-    applyDim();
+    applyBodyClasses();
   };
 
   document.getElementById('refreshBtn').onclick = function () {
@@ -2203,7 +2439,7 @@
 
   /* ================= BOOTSTRAP ================= */
   updateClock();
-  applyDim();
+  applyBodyClasses();
   renderCountdowns();
   renderPomo();
   renderTasks();
