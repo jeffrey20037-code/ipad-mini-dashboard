@@ -1582,6 +1582,238 @@
   }
   body.style-cyber .city-select option,
   body.style-cyber .modal-box { background: #140a26; border-color: rgba(0, 240, 255, 0.35); }
+
+  /* ================= SWITCHABLE TOP-RIGHT WIDGET ================= */
+  .widget-tabs {
+    display: -webkit-flex;
+    display: flex;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 3px;
+    margin-bottom: 10px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+  .widget-tab-btn {
+    -webkit-flex: 1;
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 0;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .widget-tab-btn.active {
+    background: #38bdf8;
+    color: #0b101b;
+  }
+
+  .widget-pane {
+    display: none;
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 0;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+  .widget-pane.active {
+    display: -webkit-flex;
+    display: flex;
+  }
+
+  /* Air Quality & UV pane */
+  .aqi-metrics {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+  .aqi-box {
+    width: 48%;
+    background: rgba(255, 255, 255, 0.045);
+    border-radius: 14px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .aqi-label {
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+  .aqi-val {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 4px 0 3px 0;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+  .aqi-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(52, 211, 153, 0.18);
+    color: #34d399;
+  }
+  .aqi-badge.mod { background: rgba(251, 191, 36, 0.18); color: #fbbf24; }
+  .aqi-badge.bad { background: rgba(249, 115, 22, 0.22); color: #fb923c; }
+  .aqi-badge.verybad { background: rgba(244, 63, 94, 0.22); color: #fb7185; }
+
+  .aqi-sub-row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #94a3b8;
+    padding: 0 2px;
+    margin-top: 6px;
+  }
+  .aqi-tip {
+    background: rgba(255, 255, 255, 0.045);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 12px;
+    color: #e2e8f0;
+    line-height: 1.45;
+  }
+
+  /* FX & World Clock rows */
+  .mini-list {
+    -webkit-flex: 1;
+    flex: 1;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+  .mini-row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.045);
+    border-radius: 11px;
+    padding: 7px 11px;
+  }
+  .mini-left {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: baseline;
+    align-items: baseline;
+  }
+  .mini-code {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-right: 6px;
+  }
+  .mini-sub {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .mini-val {
+    font-size: 16px;
+    font-weight: 700;
+    color: #38bdf8;
+    font-variant-numeric: tabular-nums;
+  }
+  .mini-footer {
+    font-size: 11px;
+    color: #64748b;
+    text-align: right;
+    margin-top: 4px;
+  }
+
+  /* Compact pomodoro sub-modes inside switchable pane */
+  .pomo-sub-modes {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: center;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .pomo-sub-modes .pomo-mode-btn {
+    -webkit-flex: 0 0 auto;
+    flex: 0 0 auto;
+    padding: 3px 9px;
+    margin: 0 3px;
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .pomo-ring-wrap { width: 102px; height: 102px; }
+  .pomo-svg { width: 102px; height: 102px; }
+  .pomo-digits { font-size: 24px; }
+
+  @media (min-width: 1200px) {
+    .aqi-val { font-size: 38px; }
+    .aqi-tip { font-size: 13px; padding: 10px 12px; }
+    .mini-row { padding: 9px 13px; }
+    .mini-code { font-size: 15px; }
+    .mini-val { font-size: 18px; }
+    .pomo-ring-wrap, .pomo-svg { width: 124px; height: 124px; }
+    .pomo-digits { font-size: 28px; }
+  }
+
+  /* Theme adaptations for new switchable widget elements */
+  body.style-light .widget-tabs,
+  body.style-light .aqi-box,
+  body.style-light .aqi-tip,
+  body.style-light .mini-row { background: rgba(15, 23, 42, 0.045); }
+  body.style-light .widget-tab-btn { color: #475569; }
+  body.style-light .widget-tab-btn.active { background: #2563eb; color: #ffffff; }
+  body.style-light .aqi-val,
+  body.style-light .mini-code { color: #0f172a; }
+  body.style-light .aqi-tip { color: #334155; }
+  body.style-light .mini-val { color: #2563eb; }
+
+  body.style-warm .widget-tab-btn.active { background: #f59e0b; color: #16110d; }
+  body.style-warm .mini-val { color: #fbbf24; }
+
+  body.style-forest .widget-tab-btn.active { background: #34d399; color: #062019; }
+  body.style-forest .mini-val { color: #34d399; }
+
+  body.style-retro .widget-tab-btn.active { background: #22c55e; color: #000000; }
+  body.style-retro .mini-val { color: #22c55e; font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
+  body.style-retro .aqi-box,
+  body.style-retro .aqi-tip,
+  body.style-retro .mini-row { background: #111111; }
+
+  body.style-morandi .widget-tabs,
+  body.style-morandi .aqi-box,
+  body.style-morandi .aqi-tip,
+  body.style-morandi .mini-row { background: rgba(160, 118, 125, 0.075); }
+  body.style-morandi .widget-tab-btn { color: #786065; }
+  body.style-morandi .widget-tab-btn.active { background: #b86b77; color: #ffffff; }
+  body.style-morandi .aqi-val,
+  body.style-morandi .mini-code { color: #3a292d; }
+  body.style-morandi .aqi-tip { color: #4a373b; }
+  body.style-morandi .mini-val { color: #a85a67; }
+
+  body.style-muji .widget-tabs,
+  body.style-muji .aqi-box,
+  body.style-muji .aqi-tip,
+  body.style-muji .mini-row { background: #f3eee4; }
+  body.style-muji .widget-tab-btn { color: #6e665b; }
+  body.style-muji .widget-tab-btn.active { background: #8c2d2d; color: #fbf9f4; }
+  body.style-muji .aqi-val,
+  body.style-muji .mini-code { color: #23201c; }
+  body.style-muji .aqi-tip { color: #36312b; }
+  body.style-muji .mini-val { color: #8c2d2d; }
+
+  body.style-cyber .widget-tab-btn.active { background: #ff2a85; color: #ffffff; }
+  body.style-cyber .mini-val { color: #00f0ff; font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace; }
 </style>
 </head>
 <body>
@@ -1670,29 +1902,74 @@
           </div>
         </div>
 
-        <!-- Pomodoro Card -->
+        <!-- Switchable Smart Widget Card (Air/UV, FX Rates, World Clock, Pomodoro) -->
         <div class="half-right">
           <div class="card pomo-card">
-            <div class="pomo-modes">
-              <button class="pomo-mode-btn active" data-min="25" data-label="專注時間" type="button">專注 25</button>
-              <button class="pomo-mode-btn" data-min="5" data-label="短暫休息" type="button">短休 5</button>
-              <button class="pomo-mode-btn" data-min="15" data-label="長休息" type="button">長休 15</button>
+            <div class="widget-tabs">
+              <button class="widget-tab-btn active" data-wmode="air" type="button">空氣</button>
+              <button class="widget-tab-btn" data-wmode="fx" type="button">匯率</button>
+              <button class="widget-tab-btn" data-wmode="world" type="button">時區</button>
+              <button class="widget-tab-btn" data-wmode="pomo" type="button">專注</button>
             </div>
-            <div class="pomo-center">
-              <div class="pomo-ring-wrap">
-                <svg class="pomo-svg" viewBox="0 0 120 120">
-                  <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"></circle>
-                  <circle id="pomoRing" cx="60" cy="60" r="52" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
-                </svg>
-                <div class="pomo-time-text">
-                  <div id="pomoDigits" class="pomo-digits">25:00</div>
-                  <div id="pomoState" class="pomo-state">專注時間</div>
+
+            <!-- Pane 1: Air Quality & UV -->
+            <div id="paneAir" class="widget-pane active">
+              <div class="aqi-metrics">
+                <div class="aqi-box">
+                  <div class="aqi-label">空氣品質 AQI</div>
+                  <div id="aqiVal" class="aqi-val">--</div>
+                  <div id="aqiBadge" class="aqi-badge">讀取中</div>
+                </div>
+                <div class="aqi-box">
+                  <div class="aqi-label">紫外線 UV</div>
+                  <div id="uvVal" class="aqi-val">--</div>
+                  <div id="uvBadge" class="aqi-badge">讀取中</div>
                 </div>
               </div>
+              <div class="aqi-sub-row">
+                <span>PM2.5：<strong id="pm25Val">--</strong> μg/m³</span>
+                <span id="aqiCityLabel">--</span>
+              </div>
+              <div id="aqiTip" class="aqi-tip">正在取得空氣品質與紫外線資訊...</div>
             </div>
-            <div class="pomo-controls">
-              <button id="pomoStartBtn" class="pomo-btn pomo-btn-primary" type="button">開始</button>
-              <button id="pomoResetBtn" class="pomo-btn pomo-btn-secondary" type="button">重設</button>
+
+            <!-- Pane 2: Live FX Rates to TWD -->
+            <div id="paneFx" class="widget-pane">
+              <div id="fxList" class="mini-list">
+                <div style="color:#94a3b8; font-size:13px; text-align:center; padding-top:40px;">正在載入最新匯率...</div>
+              </div>
+              <div id="fxUpdated" class="mini-footer">1 外幣兌新台幣 (TWD)</div>
+            </div>
+
+            <!-- Pane 3: World Clock -->
+            <div id="paneWorld" class="widget-pane">
+              <div id="worldList" class="mini-list"></div>
+              <div class="mini-footer">自動支援歐美夏令時間</div>
+            </div>
+
+            <!-- Pane 4: Pomodoro Timer -->
+            <div id="panePomo" class="widget-pane">
+              <div class="pomo-sub-modes">
+                <button class="pomo-mode-btn active" data-min="25" data-label="專注時間" type="button">25分</button>
+                <button class="pomo-mode-btn" data-min="5" data-label="短暫休息" type="button">短休5</button>
+                <button class="pomo-mode-btn" data-min="15" data-label="長休息" type="button">長休15</button>
+              </div>
+              <div class="pomo-center">
+                <div class="pomo-ring-wrap">
+                  <svg class="pomo-svg" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"></circle>
+                    <circle id="pomoRing" cx="60" cy="60" r="52" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+                  </svg>
+                  <div class="pomo-time-text">
+                    <div id="pomoDigits" class="pomo-digits">25:00</div>
+                    <div id="pomoState" class="pomo-state">專注時間</div>
+                  </div>
+                </div>
+              </div>
+              <div class="pomo-controls">
+                <button id="pomoStartBtn" class="pomo-btn pomo-btn-primary" type="button">開始</button>
+                <button id="pomoResetBtn" class="pomo-btn pomo-btn-secondary" type="button">重設</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1961,6 +2238,7 @@
       selectedCityIdx = parseInt(citySelect.value, 10) || 0;
       saveStore('cityIdx', selectedCityIdx);
       fetchWeather();
+      fetchAirQuality();
     };
   })();
 
@@ -2651,24 +2929,257 @@
     applyBodyClasses();
   };
 
+  /* ================= SWITCHABLE WIDGET: AIR/UV, FX, WORLD CLOCK ================= */
+  var widgetMode = loadStore('widgetMode', 'air');
+  var widgetTabBtns = document.querySelectorAll('.widget-tab-btn');
+  var widgetPanes = {
+    air: document.getElementById('paneAir'),
+    fx: document.getElementById('paneFx'),
+    world: document.getElementById('paneWorld'),
+    pomo: document.getElementById('panePomo')
+  };
+
+  function applyWidgetMode(mode) {
+    if (!widgetPanes[mode]) mode = 'air';
+    widgetMode = mode;
+    saveStore('widgetMode', mode);
+    for (var i = 0; i < widgetTabBtns.length; i++) {
+      var m = widgetTabBtns[i].getAttribute('data-wmode');
+      widgetTabBtns[i].className = m === mode ? 'widget-tab-btn active' : 'widget-tab-btn';
+    }
+    var keys = ['air', 'fx', 'world', 'pomo'];
+    for (var k = 0; k < keys.length; k++) {
+      var key = keys[k];
+      widgetPanes[key].className = key === mode ? 'widget-pane active' : 'widget-pane';
+    }
+  }
+
+  for (var wt = 0; wt < widgetTabBtns.length; wt++) {
+    widgetTabBtns[wt].onclick = function () {
+      applyWidgetMode(this.getAttribute('data-wmode'));
+    };
+  }
+
+  /* ---- 1. Air Quality (US AQI + PM2.5) & UV Index (Open-Meteo) ---- */
+  function aqiLevel(aqi) {
+    if (aqi <= 50) return { text: '良好', cls: '' };
+    if (aqi <= 100) return { text: '普通', cls: 'mod' };
+    if (aqi <= 150) return { text: '對敏感不佳', cls: 'bad' };
+    return { text: '不健康', cls: 'verybad' };
+  }
+
+  function uvLevel(uv) {
+    if (uv < 3) return { text: '低量', cls: '' };
+    if (uv < 6) return { text: '中量', cls: 'mod' };
+    if (uv < 8) return { text: '高量', cls: 'bad' };
+    return { text: '過量/危險', cls: 'verybad' };
+  }
+
+  function renderAirQuality(aqi, pm25, uv, isDemo) {
+    var city = CITIES[selectedCityIdx];
+    var aqiNum = Math.round(aqi || 0);
+    var uvNum = (uv !== null && uv !== undefined) ? Number(uv).toFixed(1) : '0.0';
+    var pmNum = (pm25 !== null && pm25 !== undefined) ? Number(pm25).toFixed(1) : '--';
+
+    var aInfo = aqiLevel(aqiNum);
+    var uInfo = uvLevel(parseFloat(uvNum));
+
+    document.getElementById('aqiVal').textContent = aqiNum;
+    var aBadge = document.getElementById('aqiBadge');
+    aBadge.textContent = aInfo.text;
+    aBadge.className = 'aqi-badge' + (aInfo.cls ? ' ' + aInfo.cls : '');
+
+    document.getElementById('uvVal').textContent = uvNum;
+    var uBadge = document.getElementById('uvBadge');
+    uBadge.textContent = uInfo.text;
+    uBadge.className = 'aqi-badge' + (uInfo.cls ? ' ' + uInfo.cls : '');
+
+    document.getElementById('pm25Val').textContent = pmNum;
+    document.getElementById('aqiCityLabel').textContent = city.name + (isDemo ? '（離線）' : '');
+
+    var tip = '空氣清新且紫外線溫和，適合外出活動。';
+    if (aqiNum > 100 && parseFloat(uvNum) >= 6) {
+      tip = '空氣品質偏弱且紫外線強，外出建議戴口罩並防曬。';
+    } else if (aqiNum > 100) {
+      tip = '空氣品質較差（PM2.5 偏高），敏感族群建議戴口罩。';
+    } else if (parseFloat(uvNum) >= 6) {
+      tip = '紫外線偏強，外出請擦防曬、戴帽子或撐傘。';
+    } else if (aqiNum > 50) {
+      tip = '空氣品質普通，一般活動無礙，室內可適度通風。';
+    }
+    document.getElementById('aqiTip').textContent = tip;
+  }
+
+  function fetchAirQuality() {
+    var city = CITIES[selectedCityIdx];
+    var url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + city.lat +
+              '&longitude=' + city.lon +
+              '&current=pm2_5,us_aqi,uv_index&timezone=Asia%2FTaipei';
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.timeout = 8000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            var json = JSON.parse(xhr.responseText);
+            if (json && json.current) {
+              renderAirQuality(json.current.us_aqi, json.current.pm2_5, json.current.uv_index, false);
+              return;
+            }
+          } catch (e) {}
+        }
+        renderAirQuality(42, 11.8, 3.2, true);
+      }
+    };
+    xhr.ontimeout = function () { renderAirQuality(42, 11.8, 3.2, true); };
+    xhr.onerror = function () { renderAirQuality(42, 11.8, 3.2, true); };
+    try { xhr.send(); } catch (e) { renderAirQuality(42, 11.8, 3.2, true); }
+  }
+
+  /* ---- 2. Live Exchange Rates (1 Foreign Currency -> TWD) ---- */
+  var FX_PAIRS = [
+    { code: 'USD', name: '美元', digits: 2 },
+    { code: 'JPY', name: '日圓', digits: 4 },
+    { code: 'EUR', name: '歐元', digits: 2 },
+    { code: 'KRW', name: '韓元', digits: 4 }
+  ];
+
+  function renderRates(rates, isDemo) {
+    var box = document.getElementById('fxList');
+    box.innerHTML = '';
+    for (var i = 0; i < FX_PAIRS.length; i++) {
+      var p = FX_PAIRS[i];
+      var r = rates[p.code];
+      var twdVal = (r && r > 0) ? (1 / r).toFixed(p.digits) : '--';
+      var row = document.createElement('div');
+      row.className = 'mini-row';
+      row.innerHTML =
+        '<div class="mini-left">' +
+          '<span class="mini-code">' + p.code + '</span>' +
+          '<span class="mini-sub">' + p.name + '</span>' +
+        '</div>' +
+        '<div class="mini-val">' + twdVal + '</div>';
+      box.appendChild(row);
+    }
+    var now = new Date();
+    document.getElementById('fxUpdated').textContent = isDemo
+      ? '1 外幣兌台幣（離線參考值）'
+      : '1 外幣兌台幣 · 更新於 ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+  }
+
+  function fetchRates() {
+    var demoRates = { USD: 1 / 32.50, JPY: 1 / 0.2120, EUR: 1 / 34.80, KRW: 1 / 0.0235 };
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'https://open.er-api.com/v6/latest/TWD', true);
+    xhr.timeout = 8000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            var json = JSON.parse(xhr.responseText);
+            if (json && json.rates && json.rates.USD) {
+              renderRates(json.rates, false);
+              return;
+            }
+          } catch (e) {}
+        }
+        renderRates(demoRates, true);
+      }
+    };
+    xhr.ontimeout = function () { renderRates(demoRates, true); };
+    xhr.onerror = function () { renderRates(demoRates, true); };
+    try { xhr.send(); } catch (e) { renderRates(demoRates, true); }
+  }
+
+  /* ---- 3. World Clock (Tokyo, LA, NY, London) ---- */
+  var WORLD_ZONES = [
+    { name: '東京', code: 'TYO', tz: 'Asia/Tokyo', fallbackOffset: 9 },
+    { name: '美西', code: 'LAX', tz: 'America/Los_Angeles', fallbackOffset: -8 },
+    { name: '美東', code: 'NYC', tz: 'America/New_York', fallbackOffset: -5 },
+    { name: '倫敦', code: 'LON', tz: 'Europe/London', fallbackOffset: 0 }
+  ];
+
+  function getZoneTimeStr(now, z) {
+    try {
+      if (window.Intl && Intl.DateTimeFormat) {
+        var tf = new Intl.DateTimeFormat('en-GB', {
+          timeZone: z.tz,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+        var df = new Intl.DateTimeFormat('en-CA', {
+          timeZone: z.tz,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        });
+        var tStr = tf.format(now);
+        var zDate = df.format(now);
+        var lDate = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+        var dayTag = zDate === lDate ? '今天' : (zDate < lDate ? '昨天' : '明天');
+        return { time: tStr, day: dayTag };
+      }
+    } catch (e) {}
+    var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+    var target = new Date(utcMs + z.fallbackOffset * 3600000);
+    var tStr2 = pad2(target.getHours()) + ':' + pad2(target.getMinutes());
+    var localDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var targetDay = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
+    var dayTag2 = targetDay === localDay ? '今天' : (targetDay < localDay ? '昨天' : '明天');
+    return { time: tStr2, day: dayTag2 };
+  }
+
+  function updateWorldClock() {
+    var box = document.getElementById('worldList');
+    if (!box) return;
+    var now = new Date();
+    var html = '';
+    for (var i = 0; i < WORLD_ZONES.length; i++) {
+      var z = WORLD_ZONES[i];
+      var info = getZoneTimeStr(now, z);
+      html +=
+        '<div class="mini-row">' +
+          '<div class="mini-left">' +
+            '<span class="mini-code">' + z.name + '</span>' +
+            '<span class="mini-sub">' + z.code + ' · ' + info.day + '</span>' +
+          '</div>' +
+          '<div class="mini-val">' + info.time + '</div>' +
+        '</div>';
+    }
+    box.innerHTML = html;
+  }
+
   document.getElementById('refreshBtn').onclick = function () {
     document.getElementById('weatherUpdated').textContent = '更新中...';
     fetchWeather();
+    fetchAirQuality();
+    fetchRates();
     if (gcalUrl) fetchGcal();
   };
 
   /* ================= BOOTSTRAP ================= */
   updateClock();
+  updateWorldClock();
   applyBodyClasses();
+  applyWidgetMode(widgetMode);
   renderCountdowns();
   renderPomo();
   renderTasks();
   showQuote();
   fetchWeather();
+  fetchAirQuality();
+  fetchRates();
   if (gcalUrl) fetchGcal();
 
-  setInterval(updateClock, 1000);
+  setInterval(function () {
+    updateClock();
+    updateWorldClock();
+  }, 1000);
   setInterval(fetchWeather, 30 * 60 * 1000); // Auto-refresh weather every 30 min
+  setInterval(fetchAirQuality, 30 * 60 * 1000); // Auto-refresh AQI & UV every 30 min
+  setInterval(fetchRates, 60 * 60 * 1000); // Auto-refresh FX rates every hour
   setInterval(function () { if (gcalUrl) fetchGcal(); }, 15 * 60 * 1000); // Auto-refresh Google Calendar every 15 min
   setInterval(renderCountdowns, 60 * 60 * 1000); // Refresh countdowns every hour
 })();
